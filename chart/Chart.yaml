@@ -1,0 +1,6 @@
+apiVersion: v2
+name: policy-engine
+description: Swif device-compliance policy engine, with the control ruleset mounted as a ConfigMap
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

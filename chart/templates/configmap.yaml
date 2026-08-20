@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-policy-rules
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: policy-engine
+    app.kubernetes.io/managed-by: Helm
+    compliance.swif.ai/policy-digest: {{ .Values.policy.rulesYaml | sha256sum | trunc 12 }}
+data:
+  rules.yaml: |
+    {{- .Values.policy.rulesYaml | nindent 4 }}

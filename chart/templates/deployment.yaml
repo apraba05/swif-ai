@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: policy-engine
+  template:
+    metadata:
+      annotations:
+        # This is the whole GitOps trick: the annotation changes when the policy
+        # file changes, so Kubernetes rolls the pods instead of serving a stale
+        # ruleset from an already-mounted ConfigMap.
+        checksum/policy: {{ .Values.policy.rulesYaml | sha256sum }}
+      labels:
+        app.kubernetes.io/name: policy-engine
+    spec:
+      containers:
+        - name: policy-engine
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: REDIS_ADDR
+              value: "{{ .Values.redis.host }}:{{ .Values.redis.port }}"
+            - name: RULES_PATH
+              value: /etc/compliance/rules.yaml
+          volumeMounts:
+            - name: policy
+              mountPath: /etc/compliance
+      volumes:
+        - name: policy
+          configMap:
+            name: {{ .Release.Name }}-policy-rules

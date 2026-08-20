@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: compliance-policy
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/swif-demo/compliance-policy.git
+    targetRevision: main
+    path: chart
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: compliance
+  syncPolicy:
+    # Auto-sync is what removes the dashboard toggle from the loop: the commit
+    # is the deploy. The UI's "auto-sync" switch flips this field.
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

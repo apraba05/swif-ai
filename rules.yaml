@@ -1,0 +1,51 @@
+apiVersion: compliance.swif.ai/v1
+policy: baseline-endpoint-hardening
+# Compliance policy as code. This file is the ONLY place a control changes.
+# ArgoCD watches its commit history; Helm mounts it into the cluster as a
+# ConfigMap; the policy-engine pods evaluate device facts against it.
+# Values are strings because a ConfigMap stringifies everything anyway.
+rules:
+    - id: disk_encryption
+      description: Full-disk encryption must be enabled on every managed endpoint
+      fact: disk_encrypted
+      operator: eq
+      value: "true"
+      severity: critical
+      remediation: Enable FileVault / BitLocker via the MDM configuration profile
+      controls:
+        - SOC2-CC6.1
+        - CIS-1.2
+      enabled: true
+    - id: screen_lock_timeout
+      description: Screen must lock automatically after inactivity
+      fact: screen_lock_timeout_secs
+      operator: lte
+      value: "300"
+      severity: medium
+      remediation: Push the idle-timeout profile to force a 5 minute screen lock
+      controls:
+        - SOC2-CC6.1
+        - CIS-5.8
+      enabled: true
+    - id: os_patch_age
+      description: OS security patches must be applied within the SLA window
+      fact: os_patch_age_days
+      operator: lte
+      value: "30"
+      severity: high
+      remediation: Trigger a managed OS update and reboot during the next window
+      controls:
+        - SOC2-CC7.1
+        - CIS-3.4
+      enabled: true
+    - id: firewall_enabled
+      description: Host firewall must be active and blocking inbound connections
+      fact: firewall_enabled
+      operator: eq
+      value: "true"
+      severity: high
+      remediation: Re-apply the host firewall profile and lock user override
+      controls:
+        - SOC2-CC6.6
+        - CIS-4.1
+      enabled: true

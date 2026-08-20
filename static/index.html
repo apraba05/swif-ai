@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Swif // Policy Control Room</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark">S</span><div><b>SWIF.AI</b><small>POLICY CONTROL ROOM</small></div></div>
+    <div class="live"><i></i> LIVE SIMULATION <span id="clock">--:--:--</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div><p class="eyebrow">GITOPS-DRIVEN COMPLIANCE</p><h1>From policy commit to<br><em>enforced control.</em></h1><p class="sub">Watch a rule move through Git, ArgoCD and Kubernetes—then change the compliance posture of an entire device fleet.</p></div>
+      <div class="score"><div class="ring" id="scoreRing"><strong id="score">0%</strong><span>FLEET COMPLIANT</span></div><div class="scoremeta"><b id="deviceCount">0 / 0</b><span>devices passing</span><small id="revision">POLICY REV —</small></div></div>
+    </section>
+
+    <section class="kpis">
+      <div><span>REQUESTS</span><b id="evals">0</b><small>evaluated</small></div>
+      <div><span>CACHE HIT RATE</span><b id="hitRate">0%</b><small id="cacheOps">0 ops/s</small></div>
+      <div><span>AVG LATENCY</span><b id="latency">0 ms</b><small>rolling EWMA</small></div>
+      <div><span>CLUSTER</span><b id="readyPods">0 / 3</b><small>pods ready</small></div>
+      <div><span>ARGOCD</span><b id="syncState">SYNCED</b><small id="health">Healthy</small></div>
+    </section>
+
+    <section class="flow card">
+      <div class="cardhead"><div><span class="step">01</span><b>Deployment pipeline</b><small>Every policy change follows this path</small></div><label class="toggle">AUTO-SYNC <input id="autosync" type="checkbox"><i></i></label></div>
+      <div class="pipeline">
+        <div class="node git" id="gitNode"><span>GIT</span><b>rules.yaml</b><small id="gitSha">main@—</small><i></i></div><div class="link"><i></i></div>
+        <div class="node argo" id="argoNode"><span>ARGO CD</span><b id="argoStatus">Synced</b><small id="poll">poll in —s</small><i></i></div><div class="link"><i></i></div>
+        <div class="node helm" id="helmNode"><span>HELM</span><b>ConfigMap</b><small id="digest">digest —</small><i></i></div><div class="link"><i></i></div>
+        <div class="node kube" id="kubeNode"><span>KUBERNETES</span><b>policy-engine</b><small id="podSummary">3 / 3 ready</small><i></i></div><div class="link"><i></i></div>
+        <div class="node fleet"><span>ENDPOINTS</span><b>Device fleet</b><small id="fleetSummary">— compliant</small><i></i></div>
+      </div>
+      <div class="syncsteps" id="syncSteps"></div>
+    </section>
+
+    <div class="twocol">
+      <section class="card policy">
+        <div class="cardhead"><div><span class="step">02</span><b>Edit policy as code</b><small>Working copy • rules.yaml</small></div><span class="dirty" id="dirty">CLEAN</span></div>
+        <div class="rulefocus"><div><span>OS PATCH AGE</span><b><span id="patchValue">30</span> days</b><small>SOC2-CC7.1 · CIS-3.4</small></div><input id="patchSlider" type="range" min="7" max="60" value="30"><div class="ticks"><span>STRICT · 7</span><span>60 · LENIENT</span></div></div>
+        <div class="diff" id="diff"><span class="muted">Move the slider to edit the working copy.</span></div>
+        <input class="commitmsg" id="commitMessage" placeholder="Commit message (auto-generated if blank)">
+        <div class="actions"><button class="primary" id="commit">COMMIT & PUSH</button><button id="discard">DISCARD</button><button id="sync">SYNC NOW</button></div>
+        <div class="history" id="history"></div>
+      </section>
+
+      <section class="card runtime">
+        <div class="cardhead"><div><span class="step">03</span><b>Live runtime</b><small>Requests, cache and failover</small></div><div class="rate"><span id="rateLabel">6 req/s</span><input id="rate" type="range" min="0" max="40" value="6"></div></div>
+        <div class="runtimegrid">
+          <div><h3>KUBERNETES PODS</h3><div id="pods"></div><button class="danger" id="crash">CRASH A POD</button></div>
+          <div><h3>REDIS CACHE</h3><div class="redisbox" id="redisBox"><div class="redisicon">R</div><div><b id="redisState">ONLINE</b><small id="redisKeys">0 cached reports</small></div></div><div class="bars" id="opsBars"></div><div class="cachecounts"><span><b id="hits">0</b> hits</span><span><b id="misses">0</b> misses</span></div><button class="danger" id="redis">TAKE REDIS OFFLINE</button></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card fleetcard">
+      <div class="cardhead"><div><span class="step">04</span><b>Fleet compliance</b><small>Control-mapped reports updating live</small></div><button class="danger" id="drift">SIMULATE DEVICE DRIFT</button></div>
+      <div class="controls" id="controls"></div>
+      <div class="devices" id="devices"></div>
+    </section>
+
+    <div class="twocol bottom">
+      <section class="card"><div class="cardhead"><div><span class="step">05</span><b>Audit narrative</b><small>LangChain → Bedrock (offline stub)</small></div></div><div id="chain" class="chain"></div><div id="narrative" class="narrative muted">Select “GENERATE NARRATIVE” on a device to turn its JSON report into auditor-ready evidence.</div></section>
+      <section class="card"><div class="cardhead"><div><span class="step">06</span><b>Event stream</b><small>Live system telemetry</small></div><button id="revert">REVERT HEAD</button></div><div class="events" id="events"></div></section>
+    </div>
+  </main>
+  <div id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
